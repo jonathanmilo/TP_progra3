@@ -110,21 +110,22 @@ public class ThymeleafController {
      * Vista de estadísticas del árbol binario
      */
     @GetMapping("/view/estadisticas-arbol")
-    public String estadisticasArbol(Model model) {
+    public String estadisticasArbol(
+            @RequestParam(name = "k", defaultValue = "5") int k,
+            Model model) {
+
         var arbol = Publicacion.getArbolGlobal();
-        
+
         model.addAttribute("tamaño", arbol.getTamaño());
         model.addAttribute("altura", arbol.getAltura());
         model.addAttribute("vacio", arbol.estaVacio());
-        
-        // Obtener algunas muestras para mostrar
-        List<Publicacion> top5 = publicacionService.obtenerTopPublicaciones(5);
-        List<Publicacion> menosRelevantes = publicacionService.obtenerPublicacionesPorRango(0, 5);
-        
-        model.addAttribute("top5", top5);
-        model.addAttribute("menosRelevantes", 
-            menosRelevantes.size() > 5 ? menosRelevantes.subList(0, 5) : menosRelevantes);
-        
+
+        // Top dinámico
+        List<Publicacion> topK = publicacionService.obtenerTopPublicaciones(k);
+
+        model.addAttribute("topK", topK);
+        model.addAttribute("kActual", k);
+
         return "view/estadisticas-arbol";
     }
 
@@ -224,5 +225,27 @@ public class ThymeleafController {
         public int getTamaño() { return tamaño; }
         public int getAltura() { return altura; }
         public boolean isVacio() { return vacio; }
+    }
+
+
+    @GetMapping("/view/equivalencias")
+    public String verEquivalencias(@RequestParam String idPublicacion,
+                                Model model) {
+
+        Publicacion objetivo = publicacionService.getPublicacion(idPublicacion);
+
+        if (objetivo == null) {
+            model.addAttribute("error", "Publicación no encontrada");
+            return "view/equivalencias";
+        }
+
+        List<List<Publicacion>> equivalencias =
+                publicacionService.obtenerEquivalencias(idPublicacion);
+
+        model.addAttribute("objetivo", objetivo);
+        model.addAttribute("equivalencias", equivalencias);
+        model.addAttribute("cantidadResultados", equivalencias.size());
+
+        return "view/equivalencias";
     }
 }

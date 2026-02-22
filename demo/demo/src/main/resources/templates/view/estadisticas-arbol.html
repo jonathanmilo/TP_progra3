@@ -2,113 +2,183 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Estadísticas del Árbol Binario</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas del Árbol</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #007bff;
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .info-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            background-color: white;
+            border-collapse: collapse;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .badge-blue {
+            background-color: #007bff;
+            color: white;
+        }
+        .badge-green {
+            background-color: #28a745;
+            color: white;
+        }
+        .relevancia {
+            font-weight: bold;
+            color: #4caf50;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .k-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .k-selector select {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        .k-selector button {
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .k-selector button:hover {
+            background-color: #0056b3;
+        }
+    </style>
 </head>
+
 <body>
-    <div class="container mt-4">
-        <h1>Estadísticas del Árbol Binario de Publicaciones</h1>
-        
-        <div class="row">
-            <div class="col-md-6">
-                <div class="card mb-4">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">Métricas Generales</h5>
-                    </div>
-                    <div class="card-body">
-                        <ul class="list-group">
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                Tamaño del Árbol
-                                <span class="badge bg-primary rounded-pill" th:text="${tamaño}"></span>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                Altura del Árbol
-                                <span class="badge bg-primary rounded-pill" th:text="${altura}"></span>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                ¿Está vacío?
-                                <span class="badge" th:classappend="${vacio} ? 'bg-warning' : 'bg-success'" 
-                                      th:text="${vacio} ? 'Sí' : 'No'">
-                                </span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6">
-                <div class="card mb-4">
-                    <div class="card-header bg-info text-white">
-                        <h5 class="mb-0">Información</h5>
-                    </div>
-                    <div class="card-body">
-                        <p>El árbol binario organiza las publicaciones por su relevancia, permitiendo:</p>
-                        <ul>
-                            <li>Búsqueda eficiente (O(log n))</li>
-                            <li>Obtención rápida del top de publicaciones</li>
-                            <li>Consultas por rango de relevancia</li>
-                            <li>Recorrido ordenado sin necesidad de ordenar</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <div class="row">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header bg-success text-white">
-                        <h5 class="mb-0">Top 5 Publicaciones (Mayor Relevancia)</h5>
-                    </div>
-                    <div class="card-body">
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Contenido</th>
-                                    <th>Relevancia</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="pub : ${top5}">
-                                    <td th:text="${pub.contenido}"></td>
-                                    <td><span class="badge bg-success" th:text="${#numbers.formatDecimal(pub.relevancia, 1, 2)}"></span></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header bg-secondary text-white">
-                        <h5 class="mb-0">5 Publicaciones con Menor Relevancia</h5>
-                    </div>
-                    <div class="card-body">
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Contenido</th>
-                                    <th>Relevancia</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr th:each="pub : ${menosRelevantes}">
-                                    <td th:text="${pub.contenido}"></td>
-                                    <td><span class="badge bg-secondary" th:text="${#numbers.formatDecimal(pub.relevancia, 1, 2)}"></span></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
+<a href="/" class="back-link">← Volver al inicio</a>
 
-        <div class="mt-3">
-            <a href="/view/publicaciones-ordenadas" class="btn btn-info">Ver Todas Ordenadas</a>
-            <a href="/view/top-publicaciones" class="btn btn-success">Ver Top Publicaciones</a>
-            <a href="/" class="btn btn-primary">Volver al Inicio</a>
-        </div>
+<h1>Estadísticas del Árbol Binario</h1>
+
+<!-- MÉTRICAS -->
+<div class="info-box">
+    <h3>Métricas Generales</h3>
+    <p>
+        Tamaño del Árbol:
+        <span class="badge badge-blue" th:text="${tamaño}"></span>
+    </p>
+    <p>
+        Altura del Árbol:
+        <span class="badge badge-blue" th:text="${altura}"></span>
+    </p>
+    <p>
+        ¿Está vacío?:
+        <span class="badge"
+              th:classappend="${vacio} ? 'badge-blue' : 'badge-green'"
+              th:text="${vacio} ? 'Sí' : 'No'">
+        </span>
+    </p>
+</div>
+
+<!-- SELECTOR TOP K -->
+<div class="info-box">
+    <h3>
+        Top <span th:text="${kActual}">5</span> Publicaciones Más Relevantes
+    </h3>
+
+    <form method="get" action="/view/estadisticas-arbol" class="k-selector">
+        <label><strong>Cantidad a mostrar (K):</strong></label>
+        <select name="k">
+            <option th:selected="${kActual == 5}" value="5">5</option>
+            <option th:selected="${kActual == 10}" value="10">10</option>
+            <option th:selected="${kActual == 15}" value="15">15</option>
+            <option th:selected="${kActual == 20}" value="20">20</option>
+            <option th:selected="${kActual == 30}" value="30">30</option>
+        </select>
+        <button type="submit">Actualizar</button>
+    </form>
+
+    <!-- TABLA -->
+    <div th:if="${topK != null and !topK.isEmpty()}">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>ID</th>
+                    <th>Contenido</th>
+                    <th>Relevancia</th>
+                    <th>Equivalentes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="pub, iterStat : ${topK}">
+                    <td th:text="${iterStat.index + 1}"></td>
+                    <td th:text="${pub.id}"></td>
+                    <td th:text="${pub.contenido}"></td>
+                    <td class="relevancia"
+                        th:text="${#numbers.formatDecimal(pub.relevancia, 1, 2)}">
+                    </td>
+                    <td><a th:href="@{/view/equivalencias(idPublicacion=${pub.id})}">
+                            Ver equivalencias
+                    </a></td>
+                </tr>
+            </tbody>
+        </table>
     </div>
+
+    <div th:if="${topK == null or topK.isEmpty()}" class="no-data">
+        No hay publicaciones disponibles.
+    </div>
+</div>
+
 </body>
 </html>

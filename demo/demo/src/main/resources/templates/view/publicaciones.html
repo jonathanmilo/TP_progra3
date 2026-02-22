@@ -127,9 +127,11 @@
                     <th>ID Creador</th>
                     <th>Fecha Creación</th>
                     <th>Métricas</th>
-                    <th>Relevancia</th>
                     <th>Costo</th>
                     <th>Duración</th>
+                    <th>Relevancia</th>
+                    <th>Equivalencias</th>
+
                 </tr>
             </thead>
             <tbody>
@@ -138,11 +140,17 @@
                     <td class="contenido" th:text="${publicacion.contenido}" th:title="${publicacion.contenido}">Contenido</td>
                     <td th:text="${publicacion.idCreador}">ID Creador</td>
                     <td th:text="${#dates.format(publicacion.fechaCreacion, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+                    
                     <td>
                     </td>
-                    <td class="relevancia" th:text="${#numbers.formatDecimal(publicacion.relevancia, 1, 2)}">0.00</td>
                     <td class="costo">$<span th:text="${publicacion.costo}">0</span></td>
                     <td th:text="${publicacion.duracion} + ' seg'">0 seg</td>
+                    <td class="relevancia" th:text="${#numbers.formatDecimal(publicacion.relevancia, 1, 2)}">0.00</td>
+
+                    <td><a th:href="@{/view/equivalencias(idPublicacion=${publicacion.id})}">
+                            Ver equivalencias
+                        </a></td>
+
                 </tr>
             </tbody>
         </table>

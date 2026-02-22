@@ -313,7 +313,18 @@ public class PublicacionService {
         System.out.println("Árbol binario inicializado con " + todas.size() + " publicaciones");
     }
 
+    public List<List<Publicacion>> obtenerEquivalencias(String idPublicacion) {
 
+        // Verificar que exista en base de datos
+        Optional<Publicacion> publicacionOpt = publicacionRepository.findById(idPublicacion);
+        if (publicacionOpt.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // Delegar la lógica al árbol binario
+        return Publicacion.getArbolGlobal()
+                .mostrarEquivalencias(idPublicacion);
+    }
 
 
 }

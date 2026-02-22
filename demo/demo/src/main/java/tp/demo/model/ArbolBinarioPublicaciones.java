@@ -257,4 +257,65 @@ public class ArbolBinarioPublicaciones {
             resultado.add(nodo.getPublicacion());
         }
     }
+    private void obtenerNodosInOrder(NodoPublicacion nodo, List<NodoPublicacion> lista) {
+    if (nodo != null) {
+        obtenerNodosInOrder(nodo.getIzquierdo(), lista);
+        lista.add(nodo);
+        obtenerNodosInOrder(nodo.getDerecho(), lista);
+    }
+    }
+
+    public List<List<Publicacion>> mostrarEquivalencias(String idPublicacionObjetivo) {
+    List<List<Publicacion>> resultadoFinal = new ArrayList<>();
+    if (raiz == null) {
+        return resultadoFinal;
+    }
+    // Buscar publicación objetivo
+    Publicacion objetivo = buscar(idPublicacionObjetivo);
+    if (objetivo == null) {
+        return resultadoFinal;
+    }
+    // Convertimos a entero (si trabajás con float)
+    int pesoObjetivo = Math.round(objetivo.getRelevancia() * 100);
+    // Obtener todos los nodos del árbol
+    List<NodoPublicacion> todosLosNodos = new ArrayList<>();
+    obtenerNodosInOrder(raiz, todosLosNodos);
+
+    // Excluir la publicación objetivo
+    List<NodoPublicacion> candidatos = new ArrayList<>();
+
+    for (NodoPublicacion nodo : todosLosNodos) {
+        if (!nodo.getPublicacion().getId().equals(idPublicacionObjetivo)) {
+            candidatos.add(nodo);
+        }
+    }
+
+    if (candidatos.isEmpty()) {
+        return resultadoFinal;
+    }
+
+    List<NodoPublicacion> candidatosCopia = new ArrayList<>();
+
+    for (NodoPublicacion nodo : candidatos) {
+        NodoPublicacion copia = new NodoPublicacion(nodo.getPublicacion());
+        copia.setPeso(Math.round(nodo.getPeso() * 100));
+        candidatosCopia.add(copia);
+    }
+    // Llamar a SumaSubConjuntos
+    List<List<NodoPublicacion>> subconjuntos =
+        tp.demo.utils.SumaSubConjuntos.encontrarSubconjuntos(
+                candidatosCopia, pesoObjetivo);
+
+    // Convertir NodoPublicacion → Publicacion
+    for (List<NodoPublicacion> subconjunto : subconjuntos) {
+        List<Publicacion> publicaciones = new ArrayList<>();
+        for (NodoPublicacion nodo : subconjunto) {
+            publicaciones.add(nodo.getPublicacion());
+        }
+        resultadoFinal.add(publicaciones);
+    }
+
+    return resultadoFinal;
+    }
+
 }

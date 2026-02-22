@@ -67,12 +67,17 @@
                             <td th:text="${pub.likes}"></td>
                             <td th:text="${pub.comentarios}"></td>
                             <td>
+
+                            </td>
+                            <td>
                                 <span class="badge" 
                                       th:classappend="${pub.relevancia > 50 ? 'bg-success' : 
                                                        (pub.relevancia > 20 ? 'bg-warning' : 'bg-secondary')}"
                                       th:text="${#numbers.formatDecimal(pub.relevancia, 1, 2)}">
                                 </span>
                             </td>
+                             
+
                             <td th:text="${#dates.format(pub.fechaCreacion, 'dd/MM/yyyy')}"></td>
                         </tr>
                     </tbody>

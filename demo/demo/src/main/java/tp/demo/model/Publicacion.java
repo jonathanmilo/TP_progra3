@@ -13,7 +13,7 @@ public class Publicacion {
     @Id
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private String id;
-private static ArbolBinarioPublicaciones arbolGlobal = new ArbolBinarioPublicaciones();
+    private static ArbolBinarioPublicaciones arbolGlobal = new ArbolBinarioPublicaciones();
 
 // Métodos estáticos para acceder al árbol
 
