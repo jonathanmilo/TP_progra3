@@ -4,6 +4,10 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 @Document(collection = "usuarios")
 public class Usuario {
     @Id
@@ -13,7 +17,11 @@ public class Usuario {
     public String nombre;
 
     public int tiempoMaximoExposicion;
-    
+
+   private Set<String> publicacionesIds = new HashSet<>();
+
+    private Set<String> amigosIds = new HashSet<>();
+
     /**
     Cantidad de likes + comentarios en posteos publicados por el usuario
      */
@@ -56,5 +64,21 @@ public class Usuario {
      */
     public void incrementarRelevancia(int incremento) {
         this.relevanciaEnPosteos += incremento;
+    }
+
+    public void agregarAmigo(String amigoId) {
+        this.amigosIds.add(amigoId);
+    }
+
+    public Set<String> getAmigosIds() {
+        return amigosIds;
+    }
+
+    public Set<String> getPublicacionesIds() {
+        return publicacionesIds;
+    }
+
+    public void setPublicacionesIds(String id){
+        this.publicacionesIds.add(id);
     }
 }

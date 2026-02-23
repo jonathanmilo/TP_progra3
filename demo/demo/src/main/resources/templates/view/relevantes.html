@@ -144,6 +144,9 @@
                     <button type="button" onclick="actualizarK()" style="padding: 8px 16px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
                         🔄 Actualizar
                     </button>
+                    <button type="button" onclick="actualizarK()" style="padding: 8px 16px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                        🔄 Actualizar
+                    </button>
                 </form>
 
                 <button type="button" onclick="recalcularRelevancia()" style="padding: 8px 16px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
@@ -153,6 +156,35 @@
         </div>
 
         <div id="mensaje" style="margin-top: 15px; padding: 10px; border-radius: 4px; display: none;"></div>
+        function actualizarK() {
+            const nuevoK = document.getElementById('nuevoK').value;
+            const mensaje = document.getElementById('mensaje');
+
+            mensaje.style.display = 'block';
+            mensaje.style.backgroundColor = '#fff3cd';
+            mensaje.style.color = '#856404';
+            mensaje.textContent = '⏳ Actualizando K a ' + nuevoK + '...';
+
+            fetch('/publicaciones/relevantes/actualizarK?nuevoK=' + nuevoK, {
+                method: 'POST'
+            })
+            .then(response => response.text())
+            .then(data => {
+                mensaje.style.backgroundColor = '#d4edda';
+                mensaje.style.color = '#155724';
+                mensaje.textContent = '✅ ' + data;
+
+                // Recargar la página después de 1 segundo
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            })
+            .catch(error => {
+                mensaje.style.backgroundColor = '#f8d7da';
+                mensaje.style.color = '#721c24';
+                mensaje.textContent = '❌ Error al actualizar K: ' + error;
+            });
+        }
     </div>
 
     <script>

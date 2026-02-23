@@ -49,9 +49,9 @@ public class ResultadoAsignacion {
      */
     public void addAnuncio(Publicacion anuncio) {
         this.anunciosAsignados.add(anuncio);
-        this.alcanceTotal += anuncio.getAlcancePotencial();
         this.tiempoTotalUsado += anuncio.getDuracion();
         this.costoEconomicoTotal += anuncio.getCosto();
+        this.alcanceTotal += anuncio.getAlcancePotencial();
     }
 }
 

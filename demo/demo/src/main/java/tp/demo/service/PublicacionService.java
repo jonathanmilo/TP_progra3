@@ -9,11 +9,13 @@ import tp.demo.repository.PublicacionRepository;
 import tp.demo.repository.PublicacionesRelevantesRepository;
 import tp.demo.model.Usuario;
 import tp.demo.repository.UsuarioRepository;
+import tp.demo.utils.BFS;
 import tp.demo.utils.KnapsackOptimizador;
 import tp.demo.utils.MergeSort;
 
 import java.util.*;
 
+import static tp.demo.utils.BFS.calcularAlcanceDinamico;
 import static tp.demo.utils.InsertionSort.insertionSortUsuariosDesc;
 
 @Service
@@ -260,6 +262,18 @@ public class PublicacionService {
 
         insertionSortUsuariosDesc(usuarios);
 
+        for (Publicacion publicacion : todasPublicaciones) {
+
+            BFS.ResultadoAlcance alcance = BFS.calcularAlcanceDinamico(
+                    usuarioRepository,
+                    publicacion.getIdCreador(),
+                    2
+            );
+
+            int scoreAlcance = alcance.directos.size() + alcance.potenciales.size();
+            publicacion.setAlcancePotencial(scoreAlcance);
+        }
+
         List<ResultadoAsignacion> resultadosFinales = new ArrayList<>();
         int costoTotalAcumulado = 0;
 
@@ -282,7 +296,6 @@ public class PublicacionService {
     }
     
     // ========== MÉTODOS PRIVADOS ==========
-    
     /**
      * Actualiza la relevancia acumulada del usuario recalculando desde todas sus publicaciones.
      * Esto garantiza que el cache siempre esté correcto.
@@ -384,5 +397,45 @@ public class PublicacionService {
     public ResultadoPortada optimizarPortada(int espacioDisponible) {
         List<Publicacion> todas = publicacionRepository.findAll();
         return KnapsackOptimizador.optimizarPortada(todas, espacioDisponible);
+    }
+
+
+    public ResultadoPortada optimizarPortadaPersonalizada(String idUsuarioActual, int espacioDisponible) {
+
+        List<Publicacion> candidatos = getPublicacionesCandidatas(idUsuarioActual);
+        if(candidatos.isEmpty()) return new ResultadoPortada();
+        return KnapsackOptimizador.optimizarPortada(candidatos, espacioDisponible);
+    }
+
+    private List<Publicacion> getPublicacionesCandidatas(String idUsuarioActual) {
+        BFS.ResultadoAlcance alcance = calcularAlcanceDinamico(usuarioRepository, idUsuarioActual, 2);
+
+        List<Publicacion> candidatos = new ArrayList<>();
+
+        // Procesar Amigos Directos (Factor 1.0)
+        for (String idAmigo : alcance.directos) {
+            Usuario u = usuarioRepository.findById(idAmigo).orElse(null);
+            if (u != null && u.getPublicacionesIds() != null && !u.getPublicacionesIds().isEmpty()) {
+                List<Publicacion> posts = publicacionRepository.findAllById(u.getPublicacionesIds());
+                for (Publicacion p : posts) {
+                    p.getRelevancia(1.0f); // Máxima importancia
+                    candidatos.add(p);
+                }
+            }
+        }
+
+        // Procesar Publicaciones Potenciales (Factor 0.5 - Penalizados por distancia)
+        for (String idPotencial : alcance.potenciales) {
+            Usuario u = usuarioRepository.findById(idPotencial).orElse(null);
+            if (u != null && u.getPublicacionesIds() != null && !u.getPublicacionesIds().isEmpty()) {
+                List<Publicacion> posts = publicacionRepository.findAllById(u.getPublicacionesIds());
+                for (Publicacion p : posts) {
+                    p.getRelevancia(0.5f);
+                    candidatos.add(p);
+                }
+            }
+        }
+
+        return candidatos;
     }
 }

@@ -124,7 +124,7 @@
                 <tr>
                     <th>ID</th>
                     <th>Contenido</th>
-                    <th>ID Creador</th>
+                    <th>Creador</th>
                     <th>Fecha Creación</th>
                     <th>Métricas</th>
                     <th>Relevancia</th>
@@ -134,15 +134,39 @@
             </thead>
             <tbody>
                 <tr th:each="publicacion : ${publicaciones}">
-                    <td th:text="${publicacion.id}">ID</td>
-                    <td class="contenido" th:text="${publicacion.contenido}" th:title="${publicacion.contenido}">Contenido</td>
-                    <td th:text="${publicacion.idCreador}">ID Creador</td>
-                    <td th:text="${#dates.format(publicacion.fechaCreacion, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+                    <td th:text="${publicacion.getId()}">ID</td>
+                    <td class="contenido" th:text="${publicacion.getContenido()}" th:title="${publicacion.getContenido()}">Contenido</td>
                     <td>
+                        <div>
+                            <strong th:if="${usuariosMap != null and usuariosMap.containsKey(publicacion.getIdCreador())}"
+                                    th:text="${usuariosMap.get(publicacion.getIdCreador())}">
+                                Nombre
+                            </strong>
+                            <strong th:if="${usuariosMap == null or !usuariosMap.containsKey(publicacion.getIdCreador())}"
+                                    th:text="${publicacion.getIdCreador()}">
+                                ID
+                            </strong>
+                            <br>
+                            <small style="color: #666;" th:text="'ID: ' + ${publicacion.getIdCreador()}">ID: xxx</small>
+                        </div>
+                    </td>
+                    <td th:text="${#dates.format(publicacion.getFechaCreacion(), 'dd/MM/yyyy HH:mm')}">Fecha</td>
+                    <td>
+                        <div class="stats">
+                            <span class="stat-badge stat-likes">
+                                ❤️ <span th:text="${publicacion.getLikes()}">0</span>
+                            </span>
+                            <span class="stat-badge stat-comments">
+                                💬 <span th:text="${publicacion.getComentarios()}">0</span>
+                            </span>
+                            <span class="stat-badge stat-reactions">
+                                📊 <span th:text="${publicacion.getCantidadReacciones()}">0</span>
+                            </span>
+                        </div>
                     </td>
                     <td class="relevancia" th:text="${#numbers.formatDecimal(publicacion.relevancia, 1, 2)}">0.00</td>
-                    <td class="costo">$<span th:text="${publicacion.costo}">0</span></td>
-                    <td th:text="${publicacion.duracion} + ' seg'">0 seg</td>
+                    <td class="costo">$<span th:text="${publicacion.getCosto()}">0</span></td>
+                    <td th:text="${publicacion.getDuracion()} + ' seg'">0 seg</td>
                 </tr>
             </tbody>
         </table>

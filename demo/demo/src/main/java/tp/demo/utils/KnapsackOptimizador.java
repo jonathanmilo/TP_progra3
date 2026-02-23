@@ -1,9 +1,6 @@
 package tp.demo.utils;
 
-import tp.demo.model.Publicacion;
-import tp.demo.model.ResultadoAsignacion;
-import tp.demo.model.ResultadoPortada;
-import tp.demo.model.Usuario;
+import tp.demo.model.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -118,13 +115,25 @@ public class KnapsackOptimizador {
             publicaciones,
             espacioDisponible,
             Publicacion::getTamaño,                                    // Peso = tamaño
-            pub -> pub.getLikes() + pub.getComentarios()               // Beneficio = engagement
+            pub -> (int) pub.relevancia
         );
 
         // Construir resultado
         ResultadoPortada resultado = new ResultadoPortada();
         for (int idx : indicesSeleccionados) {
             resultado.addPublicacion(publicaciones.get(idx));
+        }
+
+        // Insertion sort descendente por relevancia para mostrar en portada
+        List<Publicacion> destacadas = resultado.getPublicacionesDestacadas();
+        for (int i = 1; i < destacadas.size(); i++) {
+            Publicacion llave = destacadas.get(i);
+            int j = i - 1;
+            while (j >= 0 && destacadas.get(j).relevancia < llave.relevancia) {
+                destacadas.set(j + 1, destacadas.get(j));
+                j--;
+            }
+            destacadas.set(j + 1, llave);
         }
 
         return resultado;

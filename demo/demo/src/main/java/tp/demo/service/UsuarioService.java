@@ -33,4 +33,16 @@ public class UsuarioService {
     public void eliminar(String id) {
         usuarioRepository.deleteById(id);
     }
+
+    /**
+     * Agrega una relación de amistad unidireccional de usuarioId hacia amigoId.
+     * Para hacerla bidireccional llame al endpoint en ambas direcciones.
+     */
+    public boolean agregarAmigo(String usuarioId, String amigoId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId).orElse(null);
+        if (usuario == null) return false;
+        usuario.agregarAmigo(amigoId);
+        usuarioRepository.save(usuario);
+        return true;
+    }
 }

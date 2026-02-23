@@ -99,7 +99,7 @@ public class Publicacion {
     public int getCosto() { return costo; }
     public void setCosto(int costo) { this.costo = costo; }
 
-    public int getAlcancePotencial() {
+    public int setAlcancePotencial() {
         if (alcancePotencial > 0) {
             return alcancePotencial;
         }
@@ -118,6 +118,10 @@ public class Publicacion {
 
     public void setAlcancePotencial(int alcancePotencial) {
         this.alcancePotencial = alcancePotencial;
+    }
+
+    public int getAlcancePotencial() {
+        return this.alcancePotencial;
     }
 
     public int getDuracion() {
@@ -246,6 +250,23 @@ public class Publicacion {
 
         return (int) relevancia;
     }
+
+    public int getRelevancia(float factorDistancia) {
+        int numReacciones = this.getCantidadReacciones();
+        long diferenciaEnMillis = new Date().getTime() - this.fechaCreacion.getTime();
+        int edadEnDias = (int) (diferenciaEnMillis / (1000 * 60 * 60 * 24));
+
+        if (edadEnDias <= 0) edadEnDias = 1;
+
+        // R = (Engagement / Tiempo) * Peso del Grafo
+        float rBase = (float) numReacciones / edadEnDias;
+        this.relevancia = rBase * factorDistancia;
+
+        this.fechaActualizacionRelevancia = new Date();
+        return (int) this.relevancia;
+    }
+
+
 
     public Date getFechaActualizacionRelevancia() {
         return fechaActualizacionRelevancia;

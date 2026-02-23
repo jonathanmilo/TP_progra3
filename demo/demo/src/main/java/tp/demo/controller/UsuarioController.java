@@ -34,4 +34,15 @@ public class UsuarioController {
     public void eliminar(@PathVariable String id) {
         usuarioService.eliminar(id);
     }
+
+    /**
+     * Establece amistad bidireccional: id ↔ amigoId.
+     * Ambos usuarios quedan como amigos mutuamente en un solo llamado.
+     */
+    @PostMapping("/{id}/amigo/{amigoId}")
+    public boolean agregarAmigo(@PathVariable String id, @PathVariable String amigoId) {
+        boolean a = usuarioService.agregarAmigo(id, amigoId);
+        boolean b = usuarioService.agregarAmigo(amigoId, id);
+        return a && b;
+    }
 }

@@ -100,6 +100,13 @@ public class PublicacionController {
         return publicacionService.optimizarPortada(espacioDisponible);
     }
 
+    @GetMapping("/optimizar-portada/{id}")
+    public ResultadoPortada optimizarPortadaPersonal(
+            @PathVariable String id,
+            @RequestParam int espacioDisponible) {
+        return publicacionService.optimizarPortadaPersonalizada(id, espacioDisponible);
+    }
+
     @DeleteMapping
     public void eliminarTodas() {
         publicacionService.eliminarTodas();
